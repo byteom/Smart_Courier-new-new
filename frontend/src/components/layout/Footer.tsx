@@ -8,7 +8,7 @@ export function Footer() {
         <div className="text-center mb-12">
           <div className="flex items-center justify-center gap-2.5 mb-4">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-600"><Package className="text-white" size={20} /></div>
-            <span className="text-xl font-bold tracking-tight text-white font-space">SmartCourier</span>
+            <span className="text-xl font-bold tracking-tight text-white font-space">CoreLogistics</span>
           </div>
           <p className="max-w-md mx-auto text-sm leading-relaxed">Modern logistics infrastructure for teams that move fast. Track, manage, and deliver with confidence.</p>
         </div>
@@ -31,7 +31,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t border-neutral-800 pt-6 text-center text-xs text-neutral-600">
-          &copy; {new Date().getFullYear()} SmartCourier. All rights reserved.
+          &copy; {new Date().getFullYear()} CoreLogistics. All rights reserved.
         </div>
       </div>
     </footer>

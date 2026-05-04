@@ -16,7 +16,7 @@ export default function HomePage() {
     { icon: Clock, title: 'Real-Time Tracking', desc: 'Monitor your package at every checkpoint with live updates.', span: 'md:col-span-2' },
     { icon: BarChart3, title: 'Analytics Dashboard', desc: 'Cost insights and performance trends.', span: '' },
     { icon: MapPin, title: 'Nationwide Reach', desc: 'From metros to remote towns—we deliver everywhere.', span: '' },
-    { icon: Zap, title: 'Instant Booking', desc: 'Create shipments in under 60 seconds with smart auto-fill.', span: '' },
+    { icon: Zap, title: 'Instant Booking', desc: 'Create shipments in under 60 seconds with intelligent auto-fill.', span: '' },
   ];
 
   const steps = [
@@ -47,7 +47,7 @@ export default function HomePage() {
               Now serving 500+ businesses
             </div>
             <h1 className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-white md:text-6xl font-space">
-              Ship faster.<br />Track smarter.
+              Ship faster.<br />Track better.
             </h1>
             <p className="mb-8 max-w-lg text-lg text-neutral-400">
               Book, track, and manage every shipment from a single dashboard. Built for teams that demand visibility.
@@ -71,7 +71,7 @@ export default function HomePage() {
         {/* Bento feature grid */}
         <section className="mb-20">
           <div className="mb-12 text-center">
-            <p className="mb-2 text-[12px] font-bold uppercase tracking-widest text-violet-600">Why SmartCourier</p>
+            <p className="mb-2 text-[12px] font-bold uppercase tracking-widest text-violet-600">Why CoreLogistics</p>
             <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900 font-space md:text-4xl">Built different,<br />by design</h2>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
@@ -131,7 +131,7 @@ export default function HomePage() {
 
         {/* CTA section */}
         <section className="mb-4 overflow-hidden rounded-3xl bg-neutral-900 px-8 py-16 text-center md:px-16">
-          <h2 className="mb-3 text-3xl font-extrabold text-white font-space md:text-4xl">Ready to ship smarter?</h2>
+          <h2 className="mb-3 text-3xl font-extrabold text-white font-space md:text-4xl">Ready to ship?</h2>
           <p className="mb-8 max-w-md mx-auto text-neutral-400">Create your free account and send your first package in minutes.</p>
           <Button variant="primary" size="lg" onClick={() => navigate('/register')}>Start Free <ArrowRight size={18} className="ml-2" /></Button>
         </section>

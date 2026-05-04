@@ -40,7 +40,7 @@ export function Navbar() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-neutral-900">
             <Package className="text-white" size={20} />
           </div>
-          <span className="text-xl font-bold tracking-tight text-neutral-900 font-space">SmartCourier</span>
+          <span className="text-xl font-bold tracking-tight text-neutral-900 font-space">CoreLogistics</span>
         </Link>
 
         {/* Right side - desktop */}

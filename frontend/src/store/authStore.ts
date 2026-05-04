@@ -73,7 +73,7 @@ export const useAuthStore = create<AuthState>()(
         }),
     }),
     {
-      name: 'smart-courier-auth',
+      name: 'core-logistics-auth',
     }
   )
 );

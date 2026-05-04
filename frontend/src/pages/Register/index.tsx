@@ -29,7 +29,7 @@ export default function RegisterPage() {
     <div className="flex min-h-screen">
       <div className="hidden lg:flex lg:w-1/2 flex-col items-center justify-center bg-neutral-950 p-12">
         <div className="max-w-md text-center">
-          <h2 className="mb-4 text-4xl font-extrabold text-white font-space tracking-tight">Join SmartCourier</h2>
+          <h2 className="mb-4 text-4xl font-extrabold text-white font-space tracking-tight">Join CoreLogistics</h2>
           <p className="text-lg text-neutral-400">Create your free account and start shipping today. No credit card needed.</p>
           <div className="mt-8 grid grid-cols-2 gap-4 text-left">
             {[{ label: 'Real-time tracking', desc: 'Every checkpoint visible' }, { label: 'Instant booking', desc: '60-second shipment creation' }, { label: 'Analytics dashboard', desc: 'Cost and performance insights' }, { label: '24/7 support', desc: 'Always here when you need us' }].map((item) => (
@@ -42,7 +42,7 @@ export default function RegisterPage() {
         <div className="w-full max-w-md">
           {step === 'form' ? (
             <>
-              <div className="mb-8 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50"><UserPlus size={28} className="text-violet-600" /></div><h1 className="text-2xl font-extrabold text-neutral-900 font-space">Create your account</h1><p className="mt-1 text-sm text-neutral-500">Start shipping smarter today</p></div>
+              <div className="mb-8 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50"><UserPlus size={28} className="text-violet-600" /></div><h1 className="text-2xl font-extrabold text-neutral-900 font-space">Create your account</h1><p className="mt-1 text-sm text-neutral-500">Start shipping today</p></div>
               <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
                 <Input label="Full Name" placeholder="Rahul Sharma" error={errors.fullName?.message} {...register('fullName')} />
                 <Input label="Email" type="email" placeholder="you@example.com" error={errors.email?.message} {...register('email')} />
