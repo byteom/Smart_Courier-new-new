@@ -1,0 +1,60 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/gateway/auth/**
+          filters:
+            - RewritePath=/gateway/auth(/?.*), /api/auth$1
+        - id: delivery-service-services
+          uri: lb://delivery-service
+          predicates:
+            - Path=/gateway/services
+          filters:
+            - SetPath=/api/deliveries/services
+        - id: delivery-service
+          uri: lb://delivery-service
+          predicates:
+            - Path=/gateway/deliveries/**
+          filters:
+            - RewritePath=/gateway/deliveries(/?.*), /api/deliveries$1
+        - id: tracking-service
+          uri: lb://tracking-service
+          predicates:
+            - Path=/gateway/tracking/**
+          filters:
+            - RewritePath=/gateway/tracking(/?.*), /api/tracking$1
+        - id: admin-service
+          uri: lb://admin-service
+          predicates:
+            - Path=/gateway/admin/**
+          filters:
+            - RewritePath=/gateway/admin(/?.*), /api/admin$1
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/gateway/notifications/**
+          filters:
+            - RewritePath=/gateway/notifications(/?.*), /api/notifications$1
+        - id: support-service
+          uri: lb://support-service
+          predicates:
+            - Path=/gateway/support/**
+          filters:
+            - RewritePath=/gateway/support(/?.*), /api/support$1
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

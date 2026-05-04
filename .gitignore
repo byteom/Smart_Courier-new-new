@@ -1,0 +1,134 @@
+# =============================================================================
+# Smart Courier - Root .gitignore
+# Covers: frontend (React/Vite), backend (Spring Boot), Docker, IDE, OS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Environment & Secrets — NEVER commit
+# -----------------------------------------------------------------------------
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+credentials.json
+service-account.json
+
+# -----------------------------------------------------------------------------
+# OS Generated Files
+# -----------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# -----------------------------------------------------------------------------
+# IDE / Editor
+# -----------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+*.orig
+*.rej
+.classpath
+.project
+.settings/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# -----------------------------------------------------------------------------
+# Frontend (React + Vite)
+# -----------------------------------------------------------------------------
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/coverage/
+frontend/*.local
+frontend/logs/
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+
+# -----------------------------------------------------------------------------
+# Backend (Spring Boot + Maven)
+# -----------------------------------------------------------------------------
+backend/.m2/
+backend/**/target/
+backend/**/!.mvn/wrapper/maven-wrapper.jar
+backend/**/!**/src/main/**/target/
+backend/**/!**/src/test/**/target/
+backend/.mvn/timing.properties
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/**/pom.xml.tag
+backend/**/pom.xml.releaseBackup
+backend/**/pom.xml.versionsBackup
+backend/**/pom.xml.next
+backend/**/release.properties
+backend/**/dependency-reduced-pom.xml
+backend/**/buildNumber.properties
+backend/**/.mvn/timing.properties
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# -----------------------------------------------------------------------------
+# Docker
+# -----------------------------------------------------------------------------
+docker-data/
+docker-volumes/
+volumes/
+*.pid
+
+# -----------------------------------------------------------------------------
+# Logs & Temp
+# -----------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.temp
+*.cache
+.cache/
+
+# -----------------------------------------------------------------------------
+# Testing / Coverage
+# -----------------------------------------------------------------------------
+coverage/
+.nyc_output/
+*.lcov
+
+# -----------------------------------------------------------------------------
+# Build Artifacts
+# -----------------------------------------------------------------------------
+build/
+out/
+*.war
+*.ear
+
+# -----------------------------------------------------------------------------
+# Scripts outputs
+# -----------------------------------------------------------------------------
+*.pid
+*.seed
+*.pid.lock
