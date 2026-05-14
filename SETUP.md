@@ -20,8 +20,7 @@
 
 ---
 
-## 1. Prerequisites
-
+## 1. Prerequisit
 | Tool | Version | Purpose |
 |------|---------|---------|
 | **Git** | Any | Clone repository |
