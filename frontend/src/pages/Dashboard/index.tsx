@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
 import { Package, Plus, MessageSquare, MapPin, Truck } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { Spinner } from '../../components/common/Spinner';
@@ -9,7 +10,8 @@ import { ShipmentCard } from '../../components/ui/ShipmentCard';
 import { CreateShipmentModal } from '../../components/ui/CreateShipmentModal';
 import { Modal } from '../../components/common/Modal';
 import { useShipments, useShipment } from '../../hooks/useShipments';
-import { useShipmentStore } from '../../store/shipmentStore';
+import type { RootState, AppDispatch } from '../../store';
+import { setStatusFilter, setSelectedShipmentId } from '../../store/shipmentSlice';
 import { getStatusColor, getStatusLabel } from '../../utils/getStatusColor';
 import { formatDate } from '../../utils/formatDate';
 import type { DeliveryStatus } from '../../types/delivery.types';
@@ -17,8 +19,9 @@ import type { DeliveryStatus } from '../../types/delivery.types';
 const statusFilters: (DeliveryStatus | 'ALL')[] = ['ALL', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'DELAYED'];
 
 export default function DashboardPage() {
+  const dispatch = useDispatch<AppDispatch>();
   const { data: shipments, isLoading } = useShipments();
-  const { statusFilter, setStatusFilter, selectedShipmentId, setSelectedShipmentId } = useShipmentStore();
+  const { statusFilter, selectedShipmentId } = useSelector((state: RootState) => state.shipment);
   const { data: selectedShipment } = useShipment(selectedShipmentId);
   const [createOpen, setCreateOpen] = useState(false);
   const navigate = useNavigate();
@@ -40,7 +43,7 @@ export default function DashboardPage() {
 
       <div className="mb-8 flex flex-wrap gap-2">
         {statusFilters.map((status) => (
-          <button key={status} onClick={() => setStatusFilter(status)} className={['rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-wide transition-all', statusFilter === status ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-500 border border-neutral-200 hover:border-neutral-300 hover:text-neutral-900'].join(' ')}>
+          <button key={status} onClick={() => dispatch(setStatusFilter(status))} className={['rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-wide transition-all', statusFilter === status ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-500 border border-neutral-200 hover:border-neutral-300 hover:text-neutral-900'].join(' ')}>
             {status === 'ALL' ? 'All' : getStatusLabel(status)}
           </button>
         ))}
@@ -57,12 +60,12 @@ export default function DashboardPage() {
       )}
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {filtered?.map((shipment) => <ShipmentCard key={shipment.id} shipment={shipment} onClick={() => setSelectedShipmentId(shipment.id)} />)}
+        {filtered?.map((shipment) => <ShipmentCard key={shipment.id} shipment={shipment} onClick={() => dispatch(setSelectedShipmentId(shipment.id))} />)}
       </div>
 
       <CreateShipmentModal isOpen={createOpen} onClose={() => setCreateOpen(false)} />
 
-      <Modal isOpen={!!selectedShipmentId} onClose={() => setSelectedShipmentId(null)} title="Shipment Details">
+      <Modal isOpen={!!selectedShipmentId} onClose={() => dispatch(setSelectedShipmentId(null))} title="Shipment Details">
         {selectedShipment ? (
           <div className="space-y-4">
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
@@ -103,7 +106,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <Button variant="secondary" size="sm" className="w-full" onClick={() => { setSelectedShipmentId(null); navigate('/tickets', { state: { trackingNumber: selectedShipment.trackingNumber } }); }}>
+            <Button variant="secondary" size="sm" className="w-full" onClick={() => { dispatch(setSelectedShipmentId(null)); navigate('/tickets', { state: { trackingNumber: selectedShipment.trackingNumber } }); }}>
               <MessageSquare size={16} className="mr-1.5" />Create Support Ticket
             </Button>
           </div>

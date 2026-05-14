@@ -4,11 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
 import { LogIn, ArrowLeft, Shield } from 'lucide-react';
+import { useSelector, useDispatch } from 'react-redux';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
 import { OtpInput } from '../../components/ui/OtpInput';
 import { useAuth } from '../../hooks/useAuth';
-import { useAuthStore } from '../../store/authStore';
+import type { RootState, AppDispatch } from '../../store';
+import { setTwoFactorPending, clearTwoFactorPending } from '../../store/authSlice';
 
 const loginSchema = z.object({ email: z.string().email('Invalid email address'), password: z.string().min(1, 'Password is required') });
 const otpLoginSchema = z.object({ email: z.string().email('Invalid email address') });
@@ -16,8 +18,9 @@ type LoginForm = z.infer<typeof loginSchema>;
 type OtpLoginForm = z.infer<typeof otpLoginSchema>;
 
 export default function LoginPage() {
+  const dispatch = useDispatch<AppDispatch>();
   const { login, login2fa, requestLoginOtp, verifyLoginOtp, isLoggingIn, isLoggingIn2fa, isRequestingLoginOtp, isVerifyingLoginOtp } = useAuth();
-  const { twoFactorPending, twoFactorEmail, twoFactorPassword, setTwoFactorPending, clearTwoFactorPending } = useAuthStore();
+  const { twoFactorPending, twoFactorEmail, twoFactorPassword } = useSelector((state: RootState) => state.auth);
   const [mode, setMode] = useState<'password' | 'otp'>('password');
   const [otpStep, setOtpStep] = useState<'email' | 'code'>('email');
   const [otpEmail, setOtpEmail] = useState('');
@@ -29,7 +32,7 @@ export default function LoginPage() {
   const { register: registerOtpEmail, handleSubmit: handleOtpEmailSubmit, formState: { errors: otpEmailErrors } } = useForm<OtpLoginForm>({ resolver: zodResolver(otpLoginSchema) });
 
   const getError = (err: unknown, fallback: string) => { const e = err as { response?: { data?: { error?: string }; status?: number } }; return e?.response?.data?.error || fallback; };
-  const onPasswordLogin = async (data: LoginForm) => { setLoginError(''); try { await login(data); } catch (err: unknown) { const e = err as { response?: { status?: number; data?: { requiresOtp?: boolean; error?: string } } }; if (e.response?.status === 202 && e.response?.data?.requiresOtp) { setTwoFactorPending(data.email, data.password); } else { setLoginError(getError(err, 'Invalid email or password')); } } };
+  const onPasswordLogin = async (data: LoginForm) => { setLoginError(''); try { await login(data); } catch (err: unknown) { const e = err as { response?: { status?: number; data?: { requiresOtp?: boolean; error?: string } } }; if (e.response?.status === 202 && e.response?.data?.requiresOtp) { dispatch(setTwoFactorPending({ email: data.email, password: data.password })); } else { setLoginError(getError(err, 'Invalid email or password')); } } };
   const on2faVerify = async () => { setOtpError(''); try { await login2fa({ email: twoFactorEmail, password: twoFactorPassword, otp }); } catch (err: unknown) { setOtpError(getError(err, 'Invalid OTP')); } };
   const onRequestLoginOtp = async (data: OtpLoginForm) => { setOtpError(''); try { await requestLoginOtp({ email: data.email }); setOtpEmail(data.email); setOtpStep('code'); } catch (err: unknown) { setOtpError(getError(err, 'Failed to send OTP.')); } };
   const onVerifyLoginOtp = async () => { setOtpError(''); try { await verifyLoginOtp({ email: otpEmail, otp }); } catch (err: unknown) { setOtpError(getError(err, 'Invalid OTP')); } };
@@ -47,7 +50,7 @@ export default function LoginPage() {
         </div>
         <div className="flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md">
-            <button onClick={() => { clearTwoFactorPending(); setOtp(''); setOtpError(''); }} className="mb-6 flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 transition-colors"><ArrowLeft size={16} />Back to Sign In</button>
+            <button onClick={() => { dispatch(clearTwoFactorPending()); setOtp(''); setOtpError(''); }} className="mb-6 flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 transition-colors"><ArrowLeft size={16} />Back to Sign In</button>
             <div className="mb-6 text-center"><h1 className="text-2xl font-extrabold text-neutral-900 font-space">Verify Your Identity</h1><p className="mt-2 text-sm text-neutral-500">Enter the 6-digit code sent to <span className="font-semibold text-neutral-900">{twoFactorEmail}</span></p></div>
             <OtpInput value={otp} onChange={setOtp} onSubmit={on2faVerify} onResend={onResendLoginOtp} isLoading={isLoggingIn2fa} error={otpError} />
           </div>

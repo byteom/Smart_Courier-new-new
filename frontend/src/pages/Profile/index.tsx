@@ -1,15 +1,18 @@
 import { useState, useEffect } from 'react';
 import { User, Mail, Phone, Shield, Calendar, Edit2, Check, X, Lock, Smartphone, CheckCircle } from 'lucide-react';
+import { useSelector, useDispatch } from 'react-redux';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
 import { OtpInput } from '../../components/ui/OtpInput';
-import { useAuthStore } from '../../store/authStore';
 import { useAuth, useTwoFactorStatus } from '../../hooks/useAuth';
+import type { RootState, AppDispatch } from '../../store';
+import { updateProfile } from '../../store/authSlice';
 import toast from 'react-hot-toast';
 
 export default function ProfilePage() {
-  const { user, updateProfile } = useAuthStore();
+  const dispatch = useDispatch<AppDispatch>();
+  const { user } = useSelector((state: RootState) => state.auth);
   const { toggle2fa, isToggling2fa, requestChangePasswordOtp, verifyChangePasswordOtp, isRequestingChangePasswordOtp, isVerifyingChangePasswordOtp } = useAuth();
   const { data: twoFactorStatus } = useTwoFactorStatus();
   const [isEditing, setIsEditing] = useState(false);
@@ -23,11 +26,11 @@ export default function ProfilePage() {
   const [form, setForm] = useState({ fullName: user?.fullName || '', phoneNumber: user?.phoneNumber || '' });
   const [twoFaForm, setTwoFaForm] = useState({ password: '', enabled: false });
 
-  useEffect(() => { if (twoFactorStatus) updateProfile({ twoFactorEnabled: twoFactorStatus.twoFactorEnabled }); }, [twoFactorStatus, updateProfile]);
+  useEffect(() => { if (twoFactorStatus) dispatch(updateProfile({ twoFactorEnabled: twoFactorStatus.twoFactorEnabled })); }, [twoFactorStatus, dispatch]);
 
   if (!user) return <PageWrapper className="flex flex-1 items-center justify-center"><div className="text-center text-neutral-500">Please log in to view your profile.</div></PageWrapper>;
 
-  const handleSaveProfile = () => { updateProfile({ fullName: form.fullName, phoneNumber: form.phoneNumber }); setIsEditing(false); toast.success('Profile updated locally.'); };
+  const handleSaveProfile = () => { dispatch(updateProfile({ fullName: form.fullName, phoneNumber: form.phoneNumber })); setIsEditing(false); toast.success('Profile updated locally.'); };
   const handleRequestPasswordOtp = async () => { setPasswordOtpError(''); try { await requestChangePasswordOtp(); setPasswordStep('verify'); } catch { /* */ } };
   const handleChangePassword = async () => { setPasswordOtpError(''); if (!passwordOtp || passwordOtp.length < 6) { setPasswordOtpError('Please enter the 6-digit OTP'); return; } if (newPassword.length < 8) { toast.error('Password must be at least 8 characters.'); return; } if (newPassword !== confirmPassword) { toast.error('Passwords do not match.'); return; } try { await verifyChangePasswordOtp({ otp: passwordOtp, newPassword }); setPasswordStep('success'); setTimeout(() => { setShowPasswordForm(false); setPasswordStep('request'); setPasswordOtp(''); setNewPassword(''); setConfirmPassword(''); }, 1500); } catch { setPasswordOtpError('Invalid or expired OTP.'); } };
   const handleToggle2fa = async () => { if (!twoFaForm.password) { toast.error('Please enter your password.'); return; } await toggle2fa({ password: twoFaForm.password, enabled: twoFaForm.enabled }); setShow2faForm(false); setTwoFaForm({ password: '', enabled: false }); };

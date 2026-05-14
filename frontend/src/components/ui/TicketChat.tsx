@@ -1,16 +1,18 @@
+import { useState, useEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
 import { Send, User, Shield, Clock, Lock } from 'lucide-react';
 import { Input } from '../common/Input';
 import { Button } from '../common/Button';
-import { useAuthStore } from '../../store/authStore';
 import { useAddComment } from '../../hooks/useSupport';
 import { formatDateTime } from '../../utils/formatDate';
+import type { RootState } from '../../store';
 import type { CommentResponse, TicketResponse } from '../../types/support.types';
 
 interface TicketChatProps { ticket: TicketResponse; }
 
 export function TicketChat({ ticket }: TicketChatProps) {
   const [message, setMessage] = useState('');
-  const { user } = useAuthStore();
+  const { user } = useSelector((state: RootState) => state.auth);
   const addComment = useAddComment();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const isLocked = ticket.status === 'RESOLVED' || ticket.status === 'CLOSED';

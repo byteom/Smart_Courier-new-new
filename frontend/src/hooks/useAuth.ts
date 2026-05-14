@@ -2,10 +2,13 @@
 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import { authApi } from '../api/auth.api';
-import { useAuthStore } from '../store/authStore';
+import { setAuth, clearTwoFactorPending, logout, updateProfile } from '../store/authSlice';
+import type { RootState, AppDispatch } from '../store';
 import type {
+  AuthResponse,
   LoginRequest,
   Login2faRequest,
   LoginOtpVerifyRequest,
@@ -14,18 +17,26 @@ import type {
   TwoFactorToggleRequest,
 } from '../types/auth.types';
 
+interface ApiError {
+  response?: {
+    data?: { error?: string; requiresOtp?: boolean };
+    status?: number;
+  };
+}
+
 export function useAuth() {
   const navigate = useNavigate();
-  const { setAuth, logout, user, isAuthenticated, isAdmin, clearTwoFactorPending } = useAuthStore();
+  const dispatch = useDispatch<AppDispatch>();
+  const { user, isAuthenticated, isAdmin } = useSelector((state: RootState) => state.auth);
 
   const loginMutation = useMutation({
     mutationFn: (data: LoginRequest) => authApi.login(data),
     onSuccess: (response) => {
-      setAuth(response);
-      toast.success(`Welcome back, ${response.fullName}!`);
+      dispatch(setAuth(response as AuthResponse));
+      toast.success(`Welcome back, ${(response as AuthResponse).fullName}!`);
       navigate('/dashboard');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       if (err.response?.status === 202 && err.response?.data?.requiresOtp) {
         // Handled by component
         return;
@@ -37,12 +48,12 @@ export function useAuth() {
   const login2faMutation = useMutation({
     mutationFn: (data: Login2faRequest) => authApi.loginWith2fa(data),
     onSuccess: (response) => {
-      clearTwoFactorPending();
-      setAuth(response);
+      dispatch(clearTwoFactorPending());
+      dispatch(setAuth(response));
       toast.success(`Welcome back, ${response.fullName}!`);
       navigate('/dashboard');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Invalid OTP.');
     },
   });
@@ -52,7 +63,7 @@ export function useAuth() {
     onSuccess: () => {
       toast.success('OTP sent to your email.');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Failed to send OTP.');
     },
   });
@@ -60,11 +71,11 @@ export function useAuth() {
   const verifyLoginOtpMutation = useMutation({
     mutationFn: (data: LoginOtpVerifyRequest) => authApi.verifyLoginOtp(data),
     onSuccess: (response) => {
-      setAuth(response);
+      dispatch(setAuth(response));
       toast.success(`Welcome back, ${response.fullName}!`);
       navigate('/dashboard');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Invalid OTP.');
     },
   });
@@ -74,7 +85,7 @@ export function useAuth() {
     onSuccess: () => {
       toast.success('OTP sent to your email.');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Failed to send OTP.');
     },
   });
@@ -82,11 +93,11 @@ export function useAuth() {
   const verifySignupOtpMutation = useMutation({
     mutationFn: (data: SignupOtpVerifyRequest) => authApi.verifySignupOtp(data),
     onSuccess: (response) => {
-      setAuth(response);
+      dispatch(setAuth(response));
       toast.success('Account created successfully!');
       navigate('/dashboard');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Invalid OTP or signup failed.');
     },
   });
@@ -94,10 +105,10 @@ export function useAuth() {
   const toggle2faMutation = useMutation({
     mutationFn: (data: TwoFactorToggleRequest) => authApi.toggleTwoFactor(data),
     onSuccess: (response) => {
-      useAuthStore.getState().updateProfile({ twoFactorEnabled: response.twoFactorEnabled });
+      dispatch(updateProfile({ twoFactorEnabled: response.twoFactorEnabled }));
       toast.success(response.twoFactorEnabled ? '2FA enabled successfully.' : '2FA disabled successfully.');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Failed to update 2FA setting.');
     },
   });
@@ -108,7 +119,7 @@ export function useAuth() {
     onSuccess: () => {
       toast.success('OTP sent to your email.');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Failed to send OTP.');
     },
   });
@@ -119,7 +130,7 @@ export function useAuth() {
       toast.success('Password reset successfully. Please login with your new password.');
       navigate('/login');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Failed to reset password.');
     },
   });
@@ -130,7 +141,7 @@ export function useAuth() {
     onSuccess: () => {
       toast.success('OTP sent to your email.');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Failed to send OTP.');
     },
   });
@@ -140,13 +151,13 @@ export function useAuth() {
     onSuccess: () => {
       toast.success('Password changed successfully.');
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.error || 'Failed to change password.');
     },
   });
 
   const handleLogout = () => {
-    logout();
+    dispatch(logout());
     toast.success('Logged out successfully.');
     navigate('/');
   };
@@ -182,17 +193,19 @@ export function useAuth() {
 }
 
 export function useUsers() {
+  const isAdmin = useSelector((state: RootState) => state.auth.isAdmin);
   return useQuery({
     queryKey: ['users'],
     queryFn: () => authApi.getUsers(),
-    enabled: useAuthStore.getState().isAdmin,
+    enabled: isAdmin,
   });
 }
 
 export function useTwoFactorStatus() {
+  const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
   return useQuery({
     queryKey: ['2fa-status'],
     queryFn: () => authApi.getTwoFactorStatus(),
-    enabled: useAuthStore.getState().isAuthenticated,
+    enabled: isAuthenticated,
   });
 }

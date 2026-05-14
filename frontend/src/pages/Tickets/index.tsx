@@ -30,12 +30,14 @@ export default function TicketsPage() {
   const createTicket = useCreateTicket();
   const navigate = useNavigate();
   const location = useLocation();
-  const [isOpen, setIsOpen] = useState(false);
-  const [form, setForm] = useState({ trackingNumber: '', subject: '', description: '', priority: 'MEDIUM' as TicketPriority });
+  const initialTrackingNumber = (location.state as { trackingNumber?: string } | null)?.trackingNumber || '';
+  const [isOpen, setIsOpen] = useState(!!initialTrackingNumber);
+  const [form, setForm] = useState({ trackingNumber: initialTrackingNumber, subject: '', description: '', priority: 'MEDIUM' as TicketPriority });
 
   useEffect(() => {
-    const state = location.state as { trackingNumber?: string } | null;
-    if (state?.trackingNumber) { setForm((f) => ({ ...f, trackingNumber: state.trackingNumber! })); setIsOpen(true); navigate(location.pathname, { replace: true }); }
+    if (location.state) {
+      navigate(location.pathname, { replace: true });
+    }
   }, [location.state, location.pathname, navigate]);
 
   const handleCreate = async () => { await createTicket.mutateAsync(form); setIsOpen(false); setForm({ trackingNumber: '', subject: '', description: '', priority: 'MEDIUM' }); };

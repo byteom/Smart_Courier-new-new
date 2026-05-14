@@ -1,12 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Package, Menu, X, Shield } from 'lucide-react';
 import { useState } from 'react';
-import { useAuthStore } from '../../store/authStore';
+import { useSelector, useDispatch } from 'react-redux';
 import { Button } from '../common/Button';
 import { NotificationBell } from '../ui/NotificationBell';
+import type { RootState, AppDispatch } from '../../store';
+import { logout } from '../../store/authSlice';
 
 export function Navbar() {
-  const { isAuthenticated, isAdmin, user, logout } = useAuthStore();
+  const dispatch = useDispatch<AppDispatch>();
+  const { isAuthenticated, isAdmin, user } = useSelector((state: RootState) => state.auth);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const isActive = (path: string) => location.pathname === path;
@@ -59,7 +62,7 @@ export function Navbar() {
                   {user?.fullName?.charAt(0)?.toUpperCase()}
                 </div>
               </Link>
-              <Button variant="ghost" size="sm" onClick={logout} className="text-neutral-500">Sign Out</Button>
+              <Button variant="ghost" size="sm" onClick={() => dispatch(logout())} className="text-neutral-500">Sign Out</Button>
             </div>
           ) : (
             <div className="flex items-center gap-2 ml-3">
@@ -85,7 +88,7 @@ export function Navbar() {
               </Link>
             ))}
             {isAuthenticated ? (
-              <Button variant="ghost" size="sm" onClick={() => { logout(); setMenuOpen(false); }} className="mt-2 justify-start text-neutral-500">Sign Out</Button>
+              <Button variant="ghost" size="sm" onClick={() => { dispatch(logout()); setMenuOpen(false); }} className="mt-2 justify-start text-neutral-500">Sign Out</Button>
             ) : (
               <div className="mt-3 flex flex-col gap-2">
                 <Link to="/login" onClick={() => setMenuOpen(false)}><Button variant="ghost" size="sm" className="w-full text-neutral-600">Sign In</Button></Link>
