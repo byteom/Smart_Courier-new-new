@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { Search, Truck, Shield, Clock, MapPin, BarChart3, Zap, ArrowRight, Package } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
+import type { RootState } from '../../store';
 
 export default function HomePage() {
   const [trackingNumber, setTrackingNumber] = useState('');
   const navigate = useNavigate();
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   const handleTrack = (e: React.FormEvent) => { e.preventDefault(); if (trackingNumber.trim()) navigate(`/track/${trackingNumber.trim()}`); };
 
   const bentoFeatures = [
@@ -132,8 +135,14 @@ export default function HomePage() {
         {/* CTA section */}
         <section className="mb-4 overflow-hidden rounded-3xl bg-neutral-900 px-8 py-16 text-center md:px-16">
           <h2 className="mb-3 text-3xl font-extrabold text-white font-space md:text-4xl">Ready to ship?</h2>
-          <p className="mb-8 max-w-md mx-auto text-neutral-400">Create your free account and send your first package in minutes.</p>
-          <Button variant="primary" size="lg" onClick={() => navigate('/register')}>Start Free <ArrowRight size={18} className="ml-2" /></Button>
+          <p className="mb-8 max-w-md mx-auto text-neutral-400">
+            {isAuthenticated
+              ? 'Go to your dashboard to create a new shipment.'
+              : 'Create your free account and send your first package in minutes.'}
+          </p>
+          <Button variant="primary" size="lg" onClick={() => navigate(isAuthenticated ? '/dashboard' : '/register')}>
+            {isAuthenticated ? 'Go to Dashboard' : 'Start Free'} <ArrowRight size={18} className="ml-2" />
+          </Button>
         </section>
       </PageWrapper>
     </div>
